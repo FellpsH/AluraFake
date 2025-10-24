@@ -1,7 +1,10 @@
-package br.com.alura.AluraFake.user;
+package br.com.alura.AluraFake.dto;
 
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.Length;
+
+import br.com.alura.AluraFake.model.User;
+import br.com.alura.AluraFake.model.type.Role;
 
 public class NewUserDTO {
 

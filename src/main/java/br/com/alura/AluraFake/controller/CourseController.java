@@ -1,7 +1,12 @@
-package br.com.alura.AluraFake.course;
+package br.com.alura.AluraFake.controller;
 
-import br.com.alura.AluraFake.user.*;
-import br.com.alura.AluraFake.util.ErrorItemDTO;
+import br.com.alura.AluraFake.dto.ErrorItemDTO;
+import br.com.alura.AluraFake.dto.NewCourseDTO;
+import br.com.alura.AluraFake.model.User;
+import br.com.alura.AluraFake.repository.CourseRepository;
+import br.com.alura.AluraFake.repository.UserRepository;
+import br.com.alura.AluraFake.model.Course;
+import br.com.alura.AluraFake.dto.CourseListItemDTO;    
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;

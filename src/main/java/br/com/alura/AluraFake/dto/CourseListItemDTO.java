@@ -1,6 +1,9 @@
-package br.com.alura.AluraFake.course;
+package br.com.alura.AluraFake.dto;
 
 import java.io.Serializable;
+
+import br.com.alura.AluraFake.model.Course;
+import br.com.alura.AluraFake.model.type.Status;
 
 public class CourseListItemDTO implements Serializable {
 
