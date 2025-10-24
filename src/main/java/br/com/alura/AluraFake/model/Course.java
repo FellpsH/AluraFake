@@ -50,6 +50,10 @@ public class Course {
         return title;
     }
 
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
     public void setStatus(Status status) {
         this.status = status;
     }
