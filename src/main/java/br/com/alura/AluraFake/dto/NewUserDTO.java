@@ -7,18 +7,21 @@ import jakarta.validation.constraints.Pattern;
 import org.hibernate.validator.constraints.Length;
 
 import br.com.alura.AluraFake.model.User;
-import br.com.alura.AluraFake.model.type.Role;
+import br.com.alura.AluraFake.model.type.UserRole;
 
 public class NewUserDTO {
 
     @NotNull
     @Length(min = 3, max = 50)
     private String name;
+
     @NotBlank
     @Email
     private String email;
+
     @NotNull
-    private Role role;
+    private UserRole role;
+
     @Pattern(regexp = "^$|^.{6}$", message = "Password must be exactly 6 characters long if provided")
     private String password;
 
@@ -40,11 +43,11 @@ public class NewUserDTO {
         this.email = email;
     }
 
-    public Role getRole() {
+    public UserRole getRole() {
         return role;
     }
 
-    public void setRole(Role role) {
+    public void setRole(UserRole role) {
         this.role = role;
     }
 

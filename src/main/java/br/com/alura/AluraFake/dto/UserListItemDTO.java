@@ -3,13 +3,13 @@ package br.com.alura.AluraFake.dto;
 import java.io.Serializable;
 
 import br.com.alura.AluraFake.model.User;
-import br.com.alura.AluraFake.model.type.Role;
+import br.com.alura.AluraFake.model.type.UserRole;
 
 public class UserListItemDTO implements Serializable {
 
     private String name;
     private String email;
-    private Role role;
+    private UserRole role;
 
     public UserListItemDTO(User user) {
         this.name = user.getName();
@@ -25,7 +25,7 @@ public class UserListItemDTO implements Serializable {
         return email;
     }
 
-    public Role getRole() {
+    public UserRole getRole() {
         return role;
     }
 
