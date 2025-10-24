@@ -1,23 +1,24 @@
 package br.com.alura.AluraFake.controller;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class TaskController {
 
     @PostMapping("/task/new/opentext")
-    public ResponseEntity newOpenTextExercise() {
+    public ResponseEntity<?> newOpenTextExercise() {
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/task/new/singlechoice")
-    public ResponseEntity newSingleChoice() {
+    public ResponseEntity<?> newSingleChoice() {
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/task/new/multiplechoice")
-    public ResponseEntity newMultipleChoice() {
+    public ResponseEntity<?>    newMultipleChoice() {
         return ResponseEntity.ok().build();
     }
 
