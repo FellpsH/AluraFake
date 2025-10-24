@@ -1,23 +1,30 @@
 package br.com.alura.AluraFake.course;
 
 import br.com.alura.AluraFake.controller.CourseController;
+import br.com.alura.AluraFake.dto.CourseListItemDTO;
+import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.dto.NewCourseDTO;
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.User;
 import br.com.alura.AluraFake.model.type.Role;
-import br.com.alura.AluraFake.repository.CourseRepository;
-import br.com.alura.AluraFake.repository.UserRepository;
+import br.com.alura.AluraFake.service.CourseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -26,10 +33,10 @@ class CourseControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockBean
-    private UserRepository userRepository;
-    @MockBean
-    private CourseRepository courseRepository;
+    private CourseService courseService;  
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -41,8 +48,9 @@ class CourseControllerTest {
         newCourseDTO.setDescription("Curso de Java");
         newCourseDTO.setEmailInstructor("paulo@alura.com.br");
 
-        doReturn(Optional.empty()).when(userRepository)
-                .findByEmail(newCourseDTO.getEmailInstructor());
+        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ErrorItemDTO("emailInstructor", "Usuário não é um instrutor")))
+                .when(courseService).createCourse(any(NewCourseDTO.class));
 
         mockMvc.perform(post("/course/new")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -61,11 +69,9 @@ class CourseControllerTest {
         newCourseDTO.setDescription("Curso de Java");
         newCourseDTO.setEmailInstructor("paulo@alura.com.br");
 
-        User user = mock(User.class);
-        doReturn(false).when(user).isInstructor();
-
-        doReturn(Optional.of(user)).when(userRepository)
-                .findByEmail(newCourseDTO.getEmailInstructor());
+        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ErrorItemDTO("emailInstructor", "Usuário não é um instrutor")))
+                .when(courseService).createCourse(any(NewCourseDTO.class));
 
         mockMvc.perform(post("/course/new")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -83,17 +89,15 @@ class CourseControllerTest {
         newCourseDTO.setDescription("Curso de Java");
         newCourseDTO.setEmailInstructor("paulo@alura.com.br");
 
-        User user = mock(User.class);
-        doReturn(true).when(user).isInstructor();
-
-        doReturn(Optional.of(user)).when(userRepository).findByEmail(newCourseDTO.getEmailInstructor());
+        doReturn(ResponseEntity.status(HttpStatus.CREATED).build())
+                .when(courseService).createCourse(any(NewCourseDTO.class));
 
         mockMvc.perform(post("/course/new")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCourseDTO)))
                 .andExpect(status().isCreated());
 
-        verify(courseRepository, times(1)).save(any(Course.class));
+        verify(courseService, times(1)).createCourse(any(NewCourseDTO.class));
     }
 
     @Test
@@ -104,8 +108,14 @@ class CourseControllerTest {
         Course hibernate = new Course("Hibernate", "Curso de hibernate", paulo);
         Course spring = new Course("Spring", "Curso de spring", paulo);
 
-        when(courseRepository.findAll()).thenReturn(Arrays.asList(java, hibernate, spring));
+        List<CourseListItemDTO> courses = Arrays.asList(
+                new CourseListItemDTO(java),
+                new CourseListItemDTO(hibernate),
+                new CourseListItemDTO(spring)
+        );
 
+        doReturn(ResponseEntity.ok(courses)).when(courseService).listAllCourses();
+        
         mockMvc.perform(get("/course/all")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
