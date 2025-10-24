@@ -1,6 +1,6 @@
 package br.com.alura.AluraFake.model.type;
 
-public enum Type {
+public enum QuestionType {
     OPEN_TEXT,
     MULTIPLE_CHOICE,
     SINGLE_CHOICE;

@@ -6,7 +6,7 @@ import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.dto.NewCourseDTO;
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.User;
-import br.com.alura.AluraFake.model.type.Role;
+import br.com.alura.AluraFake.model.type.UserRole;
 import br.com.alura.AluraFake.service.CourseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -102,7 +102,7 @@ class CourseControllerTest {
 
     @Test
     void listAllCourses__should_list_all_courses() throws Exception {
-        User paulo = new User("Paulo", "paulo@alua.com.br", Role.INSTRUCTOR);
+        User paulo = new User("Paulo", "paulo@alua.com.br", UserRole.INSTRUCTOR);
 
         Course java = new Course("Java", "Curso de java", paulo);
         Course hibernate = new Course("Hibernate", "Curso de hibernate", paulo);

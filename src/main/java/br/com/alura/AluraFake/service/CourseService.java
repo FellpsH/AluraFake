@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import br.com.alura.AluraFake.dto.NewCourseDTO;
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.User;
-import br.com.alura.AluraFake.model.type.Status;
+import br.com.alura.AluraFake.model.type.CourseStatus;
 import br.com.alura.AluraFake.dto.CourseListItemDTO;
 import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.repository.CourseRepository;
@@ -59,7 +59,7 @@ public class CourseService {
     public ResponseEntity<?> publishCourse(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Curso não encontrado"));
-        if(course.getStatus() != Status.BUILDING) {
+        if(course.getStatus() != CourseStatus.BUILDING) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorItemDTO("status", "Curso não pode ser publicado"));
         }
