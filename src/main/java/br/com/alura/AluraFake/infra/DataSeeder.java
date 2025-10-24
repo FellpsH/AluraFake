@@ -1,6 +1,5 @@
 package br.com.alura.AluraFake.infra;
 
-import br.com.alura.AluraFake.model.type.Status;
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.User;
 import br.com.alura.AluraFake.model.type.Role;
