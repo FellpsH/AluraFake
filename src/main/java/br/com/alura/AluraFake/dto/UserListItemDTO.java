@@ -1,6 +1,9 @@
-package br.com.alura.AluraFake.user;
+package br.com.alura.AluraFake.dto;
 
 import java.io.Serializable;
+
+import br.com.alura.AluraFake.model.User;
+import br.com.alura.AluraFake.model.type.Role;
 
 public class UserListItemDTO implements Serializable {
 

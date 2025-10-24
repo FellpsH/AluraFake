@@ -1,4 +1,4 @@
-package br.com.alura.AluraFake.course;
+package br.com.alura.AluraFake.model.type;
 
 public enum Status {
     BUILDING,

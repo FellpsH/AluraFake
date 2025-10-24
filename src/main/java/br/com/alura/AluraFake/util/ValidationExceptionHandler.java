@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import br.com.alura.AluraFake.dto.ErrorItemDTO;
+
 import java.util.List;
 
 @ControllerAdvice

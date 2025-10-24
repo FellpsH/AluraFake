@@ -1,6 +1,13 @@
 package br.com.alura.AluraFake.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import br.com.alura.AluraFake.controller.UserController;
+import br.com.alura.AluraFake.dto.NewUserDTO;
+import br.com.alura.AluraFake.model.User;
+import br.com.alura.AluraFake.model.type.Role;
+import br.com.alura.AluraFake.repository.UserRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

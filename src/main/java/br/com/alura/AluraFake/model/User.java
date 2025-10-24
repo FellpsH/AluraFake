@@ -1,7 +1,14 @@
-package br.com.alura.AluraFake.user;
+package br.com.alura.AluraFake.model;
 
 import br.com.alura.AluraFake.util.PasswordGeneration;
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import br.com.alura.AluraFake.model.type.Role;
+
 
 import java.time.LocalDateTime;
 
