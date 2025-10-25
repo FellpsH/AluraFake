@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.alura.AluraFake.service.TaskService;
 import br.com.alura.AluraFake.dto.NewOpenTextTaskDTO;
-
+import br.com.alura.AluraFake.dto.NewSingleChoiceTaskDTO;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -30,8 +30,9 @@ public class TaskController {
     }
 
     @PostMapping("/new/singlechoice")
-    public ResponseEntity<?> newSingleChoice() {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<?> createSingleChoiceTask(@Valid @RequestBody NewSingleChoiceTaskDTO dto) {
+        taskService.createSingleChoiceTask(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/new/multiplechoice")
