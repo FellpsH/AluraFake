@@ -1,6 +1,9 @@
 package br.com.alura.AluraFake.service;
 
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.EntityManager;
 
@@ -9,8 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.OpenTextTask;
+import br.com.alura.AluraFake.model.SingleChoiceTask;
 import br.com.alura.AluraFake.model.Task;
+import br.com.alura.AluraFake.model.TaskOption;
 import br.com.alura.AluraFake.dto.NewOpenTextTaskDTO;
+import br.com.alura.AluraFake.dto.NewSingleChoiceTaskDTO;
+import br.com.alura.AluraFake.dto.TaskOptionDTO;
 import br.com.alura.AluraFake.model.type.CourseStatus;
 import br.com.alura.AluraFake.exception.CourseNotBuildingException;
 import br.com.alura.AluraFake.exception.DuplicateStatementException;
@@ -100,6 +107,69 @@ public class TaskService {
             }
             taskRepository.saveAll(tasksToReorder);
             em.flush();
+        }
+    }
+
+    // ========== CREATE SINGLE CHOICE TASK ==========
+
+    public SingleChoiceTask createSingleChoiceTask(NewSingleChoiceTaskDTO dto) {
+        Course course = findCourse(dto.getCourseId());
+        
+        validateCourseIsBuilding(course);
+        validateStatementNotDuplicated(course, dto.getStatement());
+        validateSequenceContinuity(course, dto.getOrder());
+        validateSingleChoiceOptions(dto.getOptions(), dto.getStatement());
+        
+        reorderTasksIfNecessary(course, dto.getOrder());
+        
+        List<TaskOption> options = dto.getOptions().stream()
+                .map(opt -> new TaskOption(opt.getOption(), opt.getIsCorrect()))
+                .collect(Collectors.toList());
+        
+        SingleChoiceTask task = new SingleChoiceTask(dto.getStatement(), dto.getOrder(), course, options);
+        return taskRepository.save(task);
+    }
+    
+    // ========== SINGLE CHOICE VALIDATIONS ==========
+
+    private void validateSingleChoiceOptions(List<TaskOptionDTO> options, String statement) {
+        // Validate exactly one correct option
+        long correctCount = options.stream().filter(TaskOptionDTO::getIsCorrect).count();
+        if (correctCount != 1) {
+            throw new InvalidTaskOrderException(
+                String.format("Single choice task must have exactly one correct option, but found %d", correctCount)
+            );
+        }
+
+        // Validate no duplicate options
+        validateNoDuplicateOptions(options);
+        
+        // Validate options are not equal to statement
+        validateOptionsNotEqualToStatement(options, statement);
+    }
+
+    // ========== HELPER VALIDATIONS ==========
+
+    private void validateNoDuplicateOptions(List<TaskOptionDTO> options) {
+        Set<String> uniqueOptions = new HashSet<>();
+        for (TaskOptionDTO option : options) {
+            String normalized = option.getOption().trim().toLowerCase();
+            if (!uniqueOptions.add(normalized)) {
+                throw new InvalidTaskOrderException(
+                    String.format("Duplicate option found: '%s'", option.getOption())
+                );
+            }
+        }
+    }
+
+    private void validateOptionsNotEqualToStatement(List<TaskOptionDTO> options, String statement) {
+        String normalizedStatement = statement.trim().toLowerCase();
+        for (TaskOptionDTO option : options) {
+            if (option.getOption().trim().toLowerCase().equals(normalizedStatement)) {
+                throw new InvalidTaskOrderException(
+                    "Options cannot be equal to the statement"
+                );
+            }
         }
     }
 }
