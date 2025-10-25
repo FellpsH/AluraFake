@@ -43,12 +43,8 @@ public abstract class Task {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
-
-    @Enumerated(EnumType.STRING)
-    @Column(insertable = false, updatable = false)
-    private QuestionType taskType;
 
     @Deprecated
     protected Task() {}
@@ -82,10 +78,6 @@ public abstract class Task {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
-    }
-
-    public QuestionType getTaskType() {
-        return taskType;
     }
 
     public abstract QuestionType getType();
