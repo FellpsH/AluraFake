@@ -11,10 +11,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.alura.AluraFake.model.Course;
+import br.com.alura.AluraFake.model.MultipleChoiceTask;
 import br.com.alura.AluraFake.model.OpenTextTask;
 import br.com.alura.AluraFake.model.SingleChoiceTask;
 import br.com.alura.AluraFake.model.Task;
 import br.com.alura.AluraFake.model.TaskOption;
+import br.com.alura.AluraFake.dto.NewMultipleChoiceTaskDTO;
 import br.com.alura.AluraFake.dto.NewOpenTextTaskDTO;
 import br.com.alura.AluraFake.dto.NewSingleChoiceTaskDTO;
 import br.com.alura.AluraFake.dto.TaskOptionDTO;
@@ -171,5 +173,52 @@ public class TaskService {
                 );
             }
         }
+    }
+
+    // ========== CREATE MULTIPLE CHOICE TASK ==========
+
+    public MultipleChoiceTask createMultipleChoiceTask(NewMultipleChoiceTaskDTO dto) {
+        Course course = findCourse(dto.getCourseId());
+        
+        validateCourseIsBuilding(course);
+        validateStatementNotDuplicated(course, dto.getStatement());
+        validateSequenceContinuity(course, dto.getOrder());
+        validateMultipleChoiceOptions(dto.getOptions(), dto.getStatement());
+        
+        reorderTasksIfNecessary(course, dto.getOrder());
+        
+        List<TaskOption> options = dto.getOptions().stream()
+                .map(opt -> new TaskOption(opt.getOption(), opt.getIsCorrect()))
+                .collect(Collectors.toList());
+        
+        MultipleChoiceTask task = new MultipleChoiceTask(dto.getStatement(), dto.getOrder(), course, options);
+        return taskRepository.save(task);
+    }
+
+    // ========== MULTIPLE CHOICE VALIDATIONS ==========
+
+    private void validateMultipleChoiceOptions(List<TaskOptionDTO> options, String statement) {
+        long correctCount = options.stream().filter(TaskOptionDTO::getIsCorrect).count();
+        long incorrectCount = options.size() - correctCount;
+
+        // Validate at least 2 correct options
+        if (correctCount < 2) {
+            throw new InvalidTaskOrderException(
+                String.format("Multiple choice task must have at least 2 correct options, but found %d", correctCount)
+            );
+        }
+
+        // Validate at least 1 incorrect option
+        if (incorrectCount < 1) {
+            throw new InvalidTaskOrderException(
+                "Multiple choice task must have at least 1 incorrect option"
+            );
+        }
+
+        // Validate no duplicate options
+        validateNoDuplicateOptions(options);
+        
+        // Validate options are not equal to statement
+        validateOptionsNotEqualToStatement(options, statement);
     }
 }
