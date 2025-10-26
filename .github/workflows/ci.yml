@@ -1,0 +1,37 @@
+name: Java CI with Maven
+
+on:
+  push:
+    branches: [ main, master, task-* ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Checkout do código
+    - name: Checkout código
+      uses: actions/checkout@v4
+
+    # 2. Setup Java 21
+    - name: Setup Java 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+
+    # 3. Build com Maven
+    - name: Build com Maven
+      run: mvn clean install -DskipTests
+
+    # 4. Rodar testes
+    - name: Rodar testes
+      run: mvn test
+
+    # 5. Verificar build
+    - name: Verificar build
+      run: mvn verify -DskipTests
+
