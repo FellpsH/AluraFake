@@ -61,4 +61,11 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorItemDTO("error", "Erro interno no servidor: " + ex.getMessage()));
     }
+
+    @ExceptionHandler(UserNotInstructorException.class)
+    public ResponseEntity<ErrorItemDTO> handleUserNotInstructor(UserNotInstructorException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorItemDTO("role", ex.getMessage()));
+    }
 }
