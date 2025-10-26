@@ -73,4 +73,9 @@ public class Course {
     public LocalDateTime getPublishedAt() {
         return publishedAt;
     }
+
+    public void publish() {
+        this.status = CourseStatus.PUBLISHED;
+        this.publishedAt = LocalDateTime.now();
+    }
 }
