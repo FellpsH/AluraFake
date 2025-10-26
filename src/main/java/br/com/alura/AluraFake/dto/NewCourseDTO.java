@@ -10,10 +10,12 @@ public class NewCourseDTO {
     @NotNull
     @NotBlank
     private String title;
+
     @NotNull
     @NotBlank
     @Length(min = 4, max = 255)
     private String description;
+    
     @NotNull
     @NotBlank
     @Email

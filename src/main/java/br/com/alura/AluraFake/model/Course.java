@@ -7,7 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
-import br.com.alura.AluraFake.model.type.Status;
+import br.com.alura.AluraFake.model.type.CourseStatus;
 import org.springframework.util.Assert;
 
 import java.time.LocalDateTime;
@@ -24,7 +24,7 @@ public class Course {
     @ManyToOne
     private User instructor;
     @Enumerated(EnumType.STRING)
-    private Status status;
+    private CourseStatus status;
     private LocalDateTime publishedAt;
 
     @Deprecated
@@ -35,7 +35,7 @@ public class Course {
         this.title = title;
         this.instructor = instructor;
         this.description = description;
-        this.status = Status.BUILDING;
+        this.status = CourseStatus.BUILDING;
     }
 
     public Long getId() {
@@ -50,7 +50,11 @@ public class Course {
         return title;
     }
 
-    public void setStatus(Status status) {
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setStatus(CourseStatus status) {
         this.status = status;
     }
 
@@ -62,11 +66,16 @@ public class Course {
         return description;
     }
 
-    public Status getStatus() {
+    public CourseStatus getStatus() {
         return status;
     }
 
     public LocalDateTime getPublishedAt() {
         return publishedAt;
+    }
+
+    public void publish() {
+        this.status = CourseStatus.PUBLISHED;
+        this.publishedAt = LocalDateTime.now();
     }
 }

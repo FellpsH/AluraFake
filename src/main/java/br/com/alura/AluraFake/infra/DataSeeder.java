@@ -2,7 +2,7 @@ package br.com.alura.AluraFake.infra;
 
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.User;
-import br.com.alura.AluraFake.model.type.Role;
+import br.com.alura.AluraFake.model.type.UserRole;
 import br.com.alura.AluraFake.repository.CourseRepository;
 import br.com.alura.AluraFake.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,8 +30,8 @@ public class DataSeeder implements CommandLineRunner {
         if (!"dev".equals(activeProfile)) return;
 
         if (userRepository.count() == 0) {
-            User caio = new User("Caio", "caio@alura.com.br", Role.STUDENT);
-            User paulo = new User("Paulo", "paulo@alura.com.br", Role.INSTRUCTOR);
+            User caio = new User("Caio", "caio@alura.com.br", UserRole.STUDENT);
+            User paulo = new User("Paulo", "paulo@alura.com.br", UserRole.INSTRUCTOR);
             userRepository.saveAll(Arrays.asList(caio, paulo));
             courseRepository.save(new Course("Java", "Aprenda Java com Alura", paulo));
         }
