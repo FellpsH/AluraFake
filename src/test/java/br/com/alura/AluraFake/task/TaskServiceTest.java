@@ -2,6 +2,7 @@ package br.com.alura.AluraFake.task;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.ActiveProfiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ import br.com.alura.AluraFake.exception.DuplicateStatementException;
 import br.com.alura.AluraFake.exception.InvalidSequenceException;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @Transactional
 class TaskServiceTest {
 

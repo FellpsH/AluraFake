@@ -2,6 +2,7 @@ package br.com.alura.AluraFake.task;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.ActiveProfiles;
 
 import br.com.alura.AluraFake.model.Course;
 import br.com.alura.AluraFake.model.User;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @Transactional
 class MultipleChoiceTaskServiceTest {
 
