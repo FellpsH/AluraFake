@@ -35,11 +35,11 @@ public class InstructorService {
     public InstructorReportDTO getInstructorReport(Long instructorId) {
         
         User instructor = userRepository.findById(instructorId)
-                .orElseThrow(() -> new RuntimeException("Instrutor não encontrado"));
+                .orElseThrow(() -> new RuntimeException("Instructor not found"));
 
  
         if (!instructor.isInstructor()) {
-            throw new UserNotInstructorException("Usuário não é um instrutor");
+            throw new UserNotInstructorException("User is not an instructor");
         }
 
         List<Course> courses = courseRepository.findByInstructor(instructor);
