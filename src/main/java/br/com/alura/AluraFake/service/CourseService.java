@@ -11,7 +11,6 @@ import br.com.alura.AluraFake.model.MultipleChoiceTask;
 import br.com.alura.AluraFake.model.User;
 import br.com.alura.AluraFake.model.type.CourseStatus;
 import br.com.alura.AluraFake.dto.CourseListItemDTO;
-import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.exception.CourseNotBuildingException;
 import br.com.alura.AluraFake.exception.InvalidSequenceException;
 import br.com.alura.AluraFake.repository.CourseRepository;
@@ -36,27 +35,17 @@ public class CourseService {
         this.taskRepository = taskRepository;
     }
 
-    public ResponseEntity<?> createCourse(NewCourseDTO newCourse) {
-        //TODO: Implementar o bonus no futuro
-        //Caso implemente o bonus, pegue o instrutor logado
-        // Optional<User> possibleAuthor = userRepository
-        //         .findByEmail(newCourse.getEmailInstructor())
-        //         .filter(User::isInstructor);
-
-        // if(possibleAuthor.isEmpty()) {
-        //     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-        //             .body(new ErrorItemDTO("emailInstructor", "Usuário não é um instrutor"));
-        // }
+    public ResponseEntity<CourseListItemDTO> createCourse(NewCourseDTO newCourse) {
 
         Course course = new Course(
             newCourse.getTitle(), 
             newCourse.getDescription(), 
             userRepository.findByEmail(newCourse.getEmailInstructor())
                 .filter(User::isInstructor)
-                .orElseThrow(() -> new RuntimeException("Usuário não é um instrutor")));
+                .orElseThrow(() -> new RuntimeException("User is not an instructor")));
 
         courseRepository.save(course);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(new CourseListItemDTO(course));
     }
 
     public ResponseEntity<List<CourseListItemDTO>> listAllCourses() {
@@ -66,45 +55,42 @@ public class CourseService {
         return ResponseEntity.ok(courses);
     }
 
-    public ResponseEntity<?> publishCourse(Long id) {
-        // Validar que curso existe
+    public ResponseEntity<CourseListItemDTO> publishCourse(Long id) {
+        // Validate that course exists
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Curso não encontrado"));
+                .orElseThrow(() -> new RuntimeException("Course not found"));
         
-        // Validar curso está em status BUILDING
+        // Validate course is in BUILDING status
         if(course.getStatus() != CourseStatus.BUILDING) {
-            throw new CourseNotBuildingException("Curso não está em modo de construção");
+            throw new CourseNotBuildingException("Course is not in building mode");
         }
         
-        // Validar que tem pelo menos 1 atividade de cada tipo
+        // Validate that it has at least 1 task of each type
         long openTextCount = taskRepository.countByCourseAndType(course, OpenTextTask.class);
         long singleChoiceCount = taskRepository.countByCourseAndType(course, SingleChoiceTask.class);
         long multipleChoiceCount = taskRepository.countByCourseAndType(course, MultipleChoiceTask.class);
         
         if(openTextCount == 0) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorItemDTO("tasks", "Curso deve ter pelo menos uma atividade de texto aberto"));
+            throw new RuntimeException("Course must have at least one open text task");
         }
         
         if(singleChoiceCount == 0) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorItemDTO("tasks", "Curso deve ter pelo menos uma atividade de escolha única"));
+            throw new RuntimeException("Course must have at least one single choice task");
         }
         
         if(multipleChoiceCount == 0) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorItemDTO("tasks", "Curso deve ter pelo menos uma atividade de múltipla escolha"));
+            throw new RuntimeException("Course must have at least one multiple choice task");
         }
         
-        // Validar que as atividades têm ordem em sequência contínua
+        // Validate that tasks have continuous sequence order
         List<Task> tasks = taskRepository.findByCourseOrderByOrderAsc(course);
         validateTaskSequence(tasks);
         
-        // Atualizar status para PUBLISHED e setar publishedAt
+        // Update status to PUBLISHED and set publishedAt
         course.publish();
         courseRepository.save(course);
         
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(new CourseListItemDTO(course));
     }
     
     private void validateTaskSequence(List<Task> tasks) {
@@ -118,7 +104,7 @@ public class CourseService {
             
             if(actualOrder != expectedOrder) {
                 throw new InvalidSequenceException(
-                    String.format("Sequência de atividades inválida. Esperado ordem %d mas encontrado %d", 
+                    String.format("Invalid task sequence. Expected order %d but found %d", 
                         expectedOrder, actualOrder));
             }
         }

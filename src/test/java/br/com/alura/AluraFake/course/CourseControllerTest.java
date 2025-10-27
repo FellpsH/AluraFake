@@ -2,7 +2,6 @@ package br.com.alura.AluraFake.course;
 
 import br.com.alura.AluraFake.controller.CourseController;
 import br.com.alura.AluraFake.dto.CourseListItemDTO;
-import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.dto.NewCourseDTO;
 import br.com.alura.AluraFake.exception.CourseNotBuildingException;
 import br.com.alura.AluraFake.exception.InvalidSequenceException;
@@ -52,16 +51,14 @@ class CourseControllerTest {
         newCourseDTO.setDescription("Curso de Java");
         newCourseDTO.setEmailInstructor("paulo@alura.com.br");
 
-        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                new ErrorItemDTO("emailInstructor", "Usuário não é um instrutor")))
+        doThrow(new RuntimeException("User is not an instructor"))
                 .when(courseService).createCourse(any(NewCourseDTO.class));
 
         mockMvc.perform(post("/course/new")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCourseDTO)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.field").value("emailInstructor"))
-                .andExpect(jsonPath("$.message").isNotEmpty());
+                .andExpect(jsonPath("$.message").value("User is not an instructor"));
     }
 
 
@@ -73,16 +70,14 @@ class CourseControllerTest {
         newCourseDTO.setDescription("Curso de Java");
         newCourseDTO.setEmailInstructor("paulo@alura.com.br");
 
-        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                new ErrorItemDTO("emailInstructor", "Usuário não é um instrutor")))
+        doThrow(new RuntimeException("User is not an instructor"))
                 .when(courseService).createCourse(any(NewCourseDTO.class));
 
         mockMvc.perform(post("/course/new")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCourseDTO)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.field").value("emailInstructor"))
-                .andExpect(jsonPath("$.message").isNotEmpty());
+                .andExpect(jsonPath("$.message").value("User is not an instructor"));
     }
 
     @Test
@@ -93,13 +88,18 @@ class CourseControllerTest {
         newCourseDTO.setDescription("Curso de Java");
         newCourseDTO.setEmailInstructor("paulo@alura.com.br");
 
-        doReturn(ResponseEntity.status(HttpStatus.CREATED).build())
+        User instructor = new User("Paulo", "paulo@alura.com.br", UserRole.INSTRUCTOR, "123456");
+        Course course = new Course("Java", "Curso de Java", instructor);
+        CourseListItemDTO courseDTO = new CourseListItemDTO(course);
+
+        doReturn(ResponseEntity.status(HttpStatus.CREATED).body(courseDTO))
                 .when(courseService).createCourse(any(NewCourseDTO.class));
 
         mockMvc.perform(post("/course/new")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCourseDTO)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("Java"));
 
         verify(courseService, times(1)).createCourse(any(NewCourseDTO.class));
     }
@@ -133,19 +133,26 @@ class CourseControllerTest {
 
     @Test
     void publishCourse__should_return_ok_when_course_is_published_successfully() throws Exception {
-        doReturn(ResponseEntity.ok().build())
+        User instructor = new User("Paulo", "paulo@alura.com.br", UserRole.INSTRUCTOR, "123456");
+        Course course = new Course("Java", "Curso de Java", instructor);
+        course.publish();
+        CourseListItemDTO courseDTO = new CourseListItemDTO(course);
+
+        doReturn(ResponseEntity.ok(courseDTO))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/1/publish")
                         .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Java"))
+                .andExpect(jsonPath("$.status").value("PUBLISHED"));
 
         verify(courseService, times(1)).publishCourse(1L);
     }
 
     @Test
     void publishCourse__should_return_not_found_when_course_does_not_exist() throws Exception {
-        doThrow(new RuntimeException("Curso não encontrado"))
+        doThrow(new RuntimeException("Course not found"))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/999/publish")
@@ -155,65 +162,59 @@ class CourseControllerTest {
 
     @Test
     void publishCourse__should_return_bad_request_when_course_is_not_building() throws Exception {
-        doThrow(new CourseNotBuildingException("Curso não está em modo de construção"))
+        doThrow(new CourseNotBuildingException("Course is not in building mode"))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/1/publish")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("status"))
-                .andExpect(jsonPath("$.message").value("Curso não está em modo de construção"));
+                .andExpect(jsonPath("$.message").value("Course is not in building mode"));
     }
 
     @Test
     void publishCourse__should_return_bad_request_when_missing_open_text_task() throws Exception {
-        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(new ErrorItemDTO("tasks", "Curso deve ter pelo menos uma atividade de texto aberto")))
+        doThrow(new RuntimeException("Course must have at least one open text task"))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/1/publish")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.field").value("tasks"))
-                .andExpect(jsonPath("$.message").value("Curso deve ter pelo menos uma atividade de texto aberto"));
+                .andExpect(jsonPath("$.message").value("Course must have at least one open text task"));
     }
 
     @Test
     void publishCourse__should_return_bad_request_when_missing_single_choice_task() throws Exception {
-        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(new ErrorItemDTO("tasks", "Curso deve ter pelo menos uma atividade de escolha única")))
+        doThrow(new RuntimeException("Course must have at least one single choice task"))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/1/publish")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.field").value("tasks"))
-                .andExpect(jsonPath("$.message").value("Curso deve ter pelo menos uma atividade de escolha única"));
+                .andExpect(jsonPath("$.message").value("Course must have at least one single choice task"));
     }
 
     @Test
     void publishCourse__should_return_bad_request_when_missing_multiple_choice_task() throws Exception {
-        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(new ErrorItemDTO("tasks", "Curso deve ter pelo menos uma atividade de múltipla escolha")))
+        doThrow(new RuntimeException("Course must have at least one multiple choice task"))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/1/publish")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.field").value("tasks"))
-                .andExpect(jsonPath("$.message").value("Curso deve ter pelo menos uma atividade de múltipla escolha"));
+                .andExpect(jsonPath("$.message").value("Course must have at least one multiple choice task"));
     }
 
     @Test
     void publishCourse__should_return_bad_request_when_task_sequence_is_invalid() throws Exception {
-        doThrow(new InvalidSequenceException("Sequência de atividades inválida. Esperado ordem 2 mas encontrado 3"))
+        doThrow(new InvalidSequenceException("Invalid task sequence. Expected order 2 but found 3"))
                 .when(courseService).publishCourse(anyLong());
 
         mockMvc.perform(post("/course/1/publish")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("order"))
-                .andExpect(jsonPath("$.message").value("Sequência de atividades inválida. Esperado ordem 2 mas encontrado 3"));
+                .andExpect(jsonPath("$.message").value("Invalid task sequence. Expected order 2 but found 3"));
     }
 
 }

@@ -3,7 +3,6 @@ package br.com.alura.AluraFake.user;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.com.alura.AluraFake.controller.UserController;
-import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.dto.NewUserDTO;
 import br.com.alura.AluraFake.dto.UserListItemDTO;
 import br.com.alura.AluraFake.model.User;
@@ -23,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -76,16 +76,14 @@ class UserControllerTest {
         newUserDTO.setName("Caio Bugorin");
         newUserDTO.setRole(UserRole.STUDENT);
 
-        doReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                new ErrorItemDTO("email", "Email já cadastrado no sistema")))
+        doThrow(new RuntimeException("Email already registered in the system"))
                 .when(userService).createUser(any(NewUserDTO.class));
 
         mockMvc.perform(post("/user/new")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newUserDTO)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.field").value("email"))
-                .andExpect(jsonPath("$.message").value("Email já cadastrado no sistema"));
+                .andExpect(jsonPath("$.message").value("Email already registered in the system"));
     }
 
     @Test

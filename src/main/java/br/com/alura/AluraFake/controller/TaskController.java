@@ -25,19 +25,19 @@ public class TaskController {
     }
 
     @PostMapping("/new/opentext")
-    public ResponseEntity<?> createOpenTextTask(@Valid @RequestBody NewOpenTextTaskDTO dto) {
+    public ResponseEntity<Void> createOpenTextTask(@Valid @RequestBody NewOpenTextTaskDTO dto) {
         taskService.createOpenTextTask(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/new/singlechoice")
-    public ResponseEntity<?> createSingleChoiceTask(@Valid @RequestBody NewSingleChoiceTaskDTO dto) {
+    public ResponseEntity<Void> createSingleChoiceTask(@Valid @RequestBody NewSingleChoiceTaskDTO dto) {
         taskService.createSingleChoiceTask(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/new/multiplechoice")
-    public ResponseEntity<?> createMultipleChoiceTask(@Valid @RequestBody NewMultipleChoiceTaskDTO dto) {
+    public ResponseEntity<Void> createMultipleChoiceTask(@Valid @RequestBody NewMultipleChoiceTaskDTO dto) {
         taskService.createMultipleChoiceTask(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }

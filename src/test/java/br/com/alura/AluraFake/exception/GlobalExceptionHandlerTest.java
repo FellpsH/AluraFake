@@ -13,61 +13,61 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldHandleInvalidTaskOrderException() {
-        InvalidTaskOrderException ex = new InvalidTaskOrderException("Ordem inválida");
+        InvalidTaskOrderException ex = new InvalidTaskOrderException("Invalid order");
         
         ResponseEntity<ErrorItemDTO> response = handler.handleInvalidTaskOrder(ex);
         
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("order", response.getBody().getField());
-        assertEquals("Ordem inválida", response.getBody().getMessage());
+        assertEquals("Invalid order", response.getBody().getMessage());
     }
 
     @Test
     void shouldHandleDuplicateStatementException() {
-        DuplicateStatementException ex = new DuplicateStatementException("Enunciado duplicado");
+        DuplicateStatementException ex = new DuplicateStatementException("Duplicate statement");
         
         ResponseEntity<ErrorItemDTO> response = handler.handleDuplicateStatement(ex);
         
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("statement", response.getBody().getField());
-        assertEquals("Enunciado duplicado", response.getBody().getMessage());
+        assertEquals("Duplicate statement", response.getBody().getMessage());
     }
 
     @Test
     void shouldHandleCourseNotBuildingException() {
-        CourseNotBuildingException ex = new CourseNotBuildingException("Curso não está em BUILDING");
+        CourseNotBuildingException ex = new CourseNotBuildingException("Course is not in BUILDING status");
         
         ResponseEntity<ErrorItemDTO> response = handler.handleCourseNotBuilding(ex);
         
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("status", response.getBody().getField());
-        assertEquals("Curso não está em BUILDING", response.getBody().getMessage());
+        assertEquals("Course is not in BUILDING status", response.getBody().getMessage());
     }
 
     @Test
     void shouldHandleInvalidSequenceException() {
-        InvalidSequenceException ex = new InvalidSequenceException("Sequência inválida");
+        InvalidSequenceException ex = new InvalidSequenceException("Invalid sequence");
         
         ResponseEntity<ErrorItemDTO> response = handler.handleInvalidSequence(ex);
         
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("order", response.getBody().getField());
-        assertEquals("Sequência inválida", response.getBody().getMessage());
+        assertEquals("Invalid sequence", response.getBody().getMessage());
     }
 
     @Test
     void shouldHandleGenericRuntimeException() {
-        RuntimeException ex = new RuntimeException("Erro genérico");
+        RuntimeException ex = new RuntimeException("Generic error");
         
         ResponseEntity<ErrorItemDTO> response = handler.handleGenericRuntimeException(ex);
         
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("error", response.getBody().getField());
-        assertTrue(response.getBody().getMessage().contains("Erro genérico"));
+        assertTrue(response.getBody().getMessage().contains("Generic error"));
     }
 }

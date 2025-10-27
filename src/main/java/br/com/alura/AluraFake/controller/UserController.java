@@ -24,7 +24,7 @@ public class UserController {
     }
 
     @PostMapping("/new")
-    public ResponseEntity<?> newStudent(@RequestBody @Valid NewUserDTO newUser) {
+    public ResponseEntity<Void> newStudent(@RequestBody @Valid NewUserDTO newUser) {
         return userService.createUser(newUser);
     }
 

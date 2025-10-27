@@ -79,7 +79,7 @@ public class InstructorControllerTest {
 
     @Test
     void getInstructorCourses__should_return_404_when_instructor_not_found() throws Exception {
-        doThrow(new RuntimeException("Instrutor não encontrado"))
+        doThrow(new RuntimeException("Instructor not found"))
                 .when(instructorService).getInstructorReport(999L);
 
         mockMvc.perform(get("/instructor/999/courses")
@@ -89,13 +89,13 @@ public class InstructorControllerTest {
 
     @Test
     void getInstructorCourses__should_return_400_when_user_is_not_instructor() throws Exception {
-        doThrow(new UserNotInstructorException("Usuário não é um instrutor"))
+        doThrow(new UserNotInstructorException("User is not an instructor"))
                 .when(instructorService).getInstructorReport(1L);
 
         mockMvc.perform(get("/instructor/1/courses")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.field").value("role"))
-                .andExpect(jsonPath("$.message").value("Usuário não é um instrutor"));
+                .andExpect(jsonPath("$.message").value("User is not an instructor"));
     }
 }
