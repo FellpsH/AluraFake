@@ -27,7 +27,7 @@ public class CourseController {
     }
 
     @PostMapping("/new")
-    public ResponseEntity<?> createCourse(@Valid @RequestBody NewCourseDTO newCourse) {
+    public ResponseEntity<CourseListItemDTO> createCourse(@Valid @RequestBody NewCourseDTO newCourse) {
         return courseService.createCourse(newCourse);
     }
 
@@ -37,7 +37,7 @@ public class CourseController {
     }
 
     @PostMapping("/{id}/publish")
-    public ResponseEntity<?> publishCourse(@PathVariable("id") Long id) {
+    public ResponseEntity<CourseListItemDTO> publishCourse(@PathVariable("id") Long id) {
         return courseService.publishCourse(id);
     }
 

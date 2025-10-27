@@ -5,7 +5,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.alura.AluraFake.dto.NewUserDTO;
-import br.com.alura.AluraFake.dto.ErrorItemDTO;
 import br.com.alura.AluraFake.model.User;
 import br.com.alura.AluraFake.repository.UserRepository;
 import java.util.List;
@@ -21,10 +20,9 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public ResponseEntity<?> createUser(NewUserDTO newUser) {
+    public ResponseEntity<Void> createUser(NewUserDTO newUser) {
         if(userRepository.existsByEmail(newUser.getEmail())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorItemDTO("email", "Email já cadastrado no sistema"));
+            throw new RuntimeException("Email already registered in the system");
         }
         User user = newUser.toModel();
         userRepository.save(user);
